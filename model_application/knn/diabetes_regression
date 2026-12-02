@@ -1,0 +1,49 @@
+from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error,r2_score
+from sklearn.neighbors import KNeighborsRegressor
+import matplotlib.pyplot as plt
+TRAIN_SIZE, TEST_SIZE = 0.8,0.2
+diabetes_X,diabetes_y = datasets.load_diabetes(return_X_y=True)
+X_train,X_test,y_train,y_test = train_test_split(diabetes_X,diabetes_y,train_size=TRAIN_SIZE, test_size= TEST_SIZE,random_state= 32,shuffle= True)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+knn_regressor = KNeighborsRegressor(n_neighbors=5)
+knn_regressor.fit(X_train,y_train)
+
+y_pred = knn_regressor.predict(X_test)
+mean_squared_error(y_test,y_pred)
+print(mean_squared_error)
+
+#Choose K
+k_values = [i for i in range(1,31)]
+scores = []
+k_best = 1
+current_score = float('-inf')
+
+for k in k_values:
+    knn_regressor = KNeighborsRegressor(n_neighbors=k)
+    knn_regressor.fit(X_train,y_train)
+    y_pred = knn_regressor.predict(X_test)
+    score = r2_score(y_test,y_pred)
+    if score>current_score:
+        k_best = k
+        current_score = score
+    scores.append(score)
+print(f'k_best is {k_best}')
+
+
+plt.figure(figsize=(10,5))
+plt.plot(k_values, scores, marker = 'o', linestyle = '-',color = 'b',label = 'R2 Score')
+plt.scatter(k_best, current_score, color = 'red', s=100,zorder = 5, label =f'Best k = {k_best} ({current_score:.4f})')
+plt.title('R2 Score theo so lang gieng k')
+plt.xlabel('Gia tri k')
+plt.ylabel('R2 Score')
+plt.xticks(k_values)
+plt.grid(True, linestyle = '--',alpha = 0.6)
+plt.legend()
+plt.show()

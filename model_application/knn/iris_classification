@@ -1,0 +1,45 @@
+from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+import matplotlib.pyplot as plt
+iris_X,iris_y = datasets.load_iris(return_X_y= True)
+X_train,X_test, y_train, y_test = train_test_split(iris_X,iris_y,test_size=0.2, train_size=0.8, random_state= 42)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+knn_classifier = KNeighborsClassifier(n_neighbors=3)
+knn_classifier.fit(X_train,y_train)
+y_pred = knn_classifier.predict(X_test)
+print(f' if n = 2, accuracy = {accuracy_score(y_test,y_pred)}')
+
+
+k_neighbors = [i for i in range(1,31)]
+best_k = 0
+scores = []
+best_score = float('-inf')
+for k in k_neighbors:
+    knn_classifier = KNeighborsClassifier(n_neighbors=k)
+    knn_classifier.fit(X_train,y_train)
+    y_pred = knn_classifier.predict(X_test)
+    score = accuracy_score(y_pred,y_test)
+    if score>best_score:
+        best_k=k
+        best_score=score
+    scores.append(score)
+
+plt.figure(figsize=(10,5))
+plt.plot(k_neighbors, scores, marker = 'o', linestyle = '-', color = 'b', label = 'Acc')
+plt.scatter(best_k,best_score,color = 'red',s=100,zorder = 5,label =f'Best k = {best_k} ({best_score:.4f})')
+plt.xlabel("K-neighbor")
+plt.ylabel("Acc")
+plt.xticks(k_neighbors)
+plt.grid(True, linestyle = '--',alpha = 0.6)
+plt.legend()
+plt.show()
+
+
+
